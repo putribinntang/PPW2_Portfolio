@@ -40,41 +40,94 @@
         </option>
     </select>
 
+    <select name="technology">
+        <option value="">Semua Technology</option>
+
+        @foreach ($technologies as $item)
+            <option value="{{ $item->id }}"
+                {{ request('technology') == $item->id ? 'selected' : '' }}>
+                {{ $item->name }}
+            </option>
+        @endforeach
+    </select>
+
+    <select name="status">
+        <option value="">Semua Status</option>
+        <option value="draft" {{ $status == 'draft' ? 'selected' : '' }}>
+            Draft
+        </option>
+        <option value="published" {{ $status == 'published' ? 'selected' : '' }}>
+            Published
+        </option>
+    </select>
+
+    <select name="sort">
+        <option value="newest" {{ $sort == 'newest' ? 'selected' : '' }}>
+            Tanggal Terbaru
+        </option>
+        <option value="oldest" {{ $sort == 'oldest' ? 'selected' : '' }}>
+            Tanggal Terlama
+        </option>
+    </select>
+
     <button type="submit">Search / Apply</button>
 
     <a href="{{ route('projects.index') }}">Reset</a>
 </form>
 
+<p>
+    {{ $projects->total() }} hasil ditemukan.
+</p>
+
 @if ($projects->count() > 0)
 
-    @foreach ($projects as $project)
-        <div>
+    <div class="project-grid">
 
-            <p>No. {{ $projects->firstItem() + $loop->index }}</p>
+        @foreach ($projects as $project)
+            <div class="project-card">
 
-            {{-- Project Thumbnail --}}
-            @if ($project->thumbnail)
-                <img
-                    src="{{ asset('storage/' . $project->thumbnail) }}"
-                    alt="{{ $project->title }}"
-                    width="200"
-                >
-            @else
-                <p>No Thumbnail</p>
-            @endif
+                {{-- Project Thumbnail --}}
+                @if ($project->thumbnail)
+                    <img
+                        src="{{ asset('storage/' . $project->thumbnail) }}"
+                        alt="{{ $project->title }}"
+                        class="project-thumbnail"
+                    >
+                @else
+                    <div class="project-thumbnail-placeholder">
+                        No Thumbnail
+                    </div>
+                @endif
 
-            <h2>{{ $project->title }}</h2>
+                <div class="project-card-content">
 
-            <p>{{ $project->description }}</p>
+                    <h2>{{ $project->title }}</h2>
 
-            <a href="{{ route('projects.show', $project->id) }}">
-                View Project
-            </a>
+                    <p>
+                        {{ $project->project_date
+                            ? \Carbon\Carbon::parse($project->project_date)->format('d M Y')
+                            : 'Tanggal belum tersedia' }}
+                    </p>
 
-        </div>
+                    <p>{{ Str::limit($project->description, 100) }}</p>
 
-        <hr>
-    @endforeach
+                    <div class="project-technologies">
+                        @forelse ($project->technologies ?? [] as $tech)
+                            <span>{{ $tech->name }}</span>
+                        @empty
+                            <span>Belum ada teknologi</span>
+                        @endforelse
+                    </div>
+                    
+                    <a href="{{ route('projects.show', $project->id) }}">
+                        View Project
+                    </a>
+
+                </div>
+            </div>
+        @endforeach
+
+    </div>
 
     <div>
         Showing {{ $projects->firstItem() }}

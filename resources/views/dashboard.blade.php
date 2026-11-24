@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
@@ -8,8 +9,8 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
-            {{-- Statistik Project --}}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {{-- Statistik Project dan Messages --}}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
 
                 <x-stat-card
                     label="Total Projects"
@@ -27,6 +28,18 @@
                     label="Draft"
                     :value="$totalDraft"
                     color="text-orange-600"
+                />
+
+                <x-stat-card
+                    label="Total Messages"
+                    :value="$totalMessages"
+                    color="text-purple-600"
+                />
+
+                <x-stat-card
+                    label="Unread Messages"
+                    :value="$unreadMessages"
+                    color="text-red-600"
                 />
 
             </div>

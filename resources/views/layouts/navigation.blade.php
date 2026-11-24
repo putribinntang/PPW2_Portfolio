@@ -43,6 +43,11 @@
                         Experience
                     </x-nav-link>
 
+                    <x-nav-link :href="route('contacts.index')"
+                        :active="request()->routeIs('contacts.*')">
+                        Messages
+                    </x-nav-link>
+
                 </div>
 
             </div>
@@ -167,6 +172,11 @@
                 :href="route('experience')"
                 :active="request()->routeIs('experience')">
                 Experience
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('contacts.index')"
+                :active="request()->routeIs('contacts.*')">
+                Messages
             </x-responsive-nav-link>
 
         </div>

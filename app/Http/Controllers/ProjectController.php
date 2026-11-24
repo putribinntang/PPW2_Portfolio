@@ -3,38 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\Technology;
+use App\Http\Resources\Api\ProjectResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+
 
 class ProjectController extends Controller
 {
 
+
     public function index(Request $request)
     {
-        $search = $request->input('search', '');
-
-        $perPage = (int) $request->input('per_page', 10);
-
-        if (! in_array($perPage, [5, 10, 25], true)) {
-            $perPage = 10;
-        }
-
-        $projects = Project::query()
-            ->when($search, function ($query, $search) {
-                $query->where('title', 'like', '%' . $search . '%');
+        $projects = Project::published()
+            ->with('technologies')
+            ->when($request->search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+                });
             })
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate($perPage)
+            ->when($request->technology, function ($query, $technology) {
+                $query->whereHas('technologies', function ($q) use ($technology) {
+                    $q->where('name', 'like', "%{$technology}%");
+                });
+            })
+            ->latest()
+            ->paginate(9)
             ->withQueryString();
 
-        return view('projects.index', compact(
-            'projects',
-            'search',
-            'perPage'
-        ));
+        return ProjectResource::collection($projects);
     }
-
     public function create()
     {
         return view('projects.create');

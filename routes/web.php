@@ -5,6 +5,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectImageController;
+use App\Http\Controllers\ContactAdminController;
 
 // Halaman publik
 Route::view('/', 'home')->name('home');
@@ -69,6 +70,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
+Route::get('/contacts', [ContactAdminController::class, 'index'])
+    ->name('contacts.index');
+
+Route::get('/contacts/{contact}', [ContactAdminController::class, 'show'])
+    ->name('contacts.show');
 
 // Autentikasi Breeze
 require __DIR__.'/auth.php';
