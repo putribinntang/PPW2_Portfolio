@@ -32,7 +32,7 @@ class ExperienceController extends Controller
         return view('admin.profile-entries.index', [
             'entries' => Experience::orderByDesc('start_date')->get(),
             'fields' => self::FIELDS,
-            'title' => 'Experiences',
+            'title' => 'Experience',
             'routeName' => 'admin.experiences',
         ]);
     }
@@ -70,10 +70,9 @@ class ExperienceController extends Controller
 
     private function form(?Experience $entry = null)
     {
-        return view('admin.profile-entries.index', [
-            'entries' => Experience::orderByDesc('start_date')->get(),
+        return view('admin.profile-entries.form', [
             'fields' => self::FIELDS,
-            'title' => 'Experiences',
+            'title' => 'Experience',
             'routeName' => 'admin.experiences',
             'entry' => $entry,
         ]);

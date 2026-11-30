@@ -15,11 +15,18 @@ class Project extends Model
     protected $fillable = [
         'title',
         'description',
-        'technologies',
         'link',
         'thumbnail',
-        'project_date'
+        'project_date',
+        'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'project_date' => 'date',
+        ];
+    }
 
     public function scopePublished(Builder $query): Builder
     {

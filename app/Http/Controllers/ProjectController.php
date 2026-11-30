@@ -22,7 +22,7 @@ class ProjectController extends Controller
         // Pengunjung hanya dapat melihat project published
         if (!$isAdmin) {
             $query->published();
-        } elseif ($request->filled('status')) {
+        } elseif (in_array($request->status, ['draft', 'published'], true)) {
             $query->where('status', $request->status);
         }
 
@@ -42,13 +42,11 @@ class ProjectController extends Controller
         });
 
         // Sorting
-        $sort = $request->get('sort', 'newest');
-
-        if ($sort === 'oldest') {
-            $query->orderBy('project_date', 'asc');
-        } else {
-            $query->orderBy('project_date', 'desc');
-        }
+        $sort = $request->get('sort') === 'oldest' ? 'oldest' : 'newest';
+        $direction = $sort === 'oldest' ? 'asc' : 'desc';
+        $query->orderByRaw('project_date IS NULL')
+            ->orderBy('project_date', $direction)
+            ->orderBy('created_at', $direction);
 
         // Jumlah data per halaman
         $perPage = in_array((int) $request->per_page, [5, 10, 25])
@@ -74,24 +72,39 @@ class ProjectController extends Controller
 
     public function create()
     {
-        return view('projects.create');
+        return view('projects.create', [
+            'technologies' => Technology::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'title' => 'required|min:5',
-            'description' => 'required|min:10',
-            'technologies' => 'nullable',
-            'link' => 'nullable|url',
-            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300',
+            'title' => ['required', 'string', 'min:5', 'max:255'],
+            'description' => ['required', 'string', 'min:10'],
+            'technologies' => ['nullable', 'array'],
+            'technologies.*' => ['integer', 'distinct', 'exists:technologies,id'],
+            'link' => ['nullable', 'url'],
+            'project_date' => ['nullable', 'date'],
+            'status' => ['required', 'in:draft,published'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
         ]);
 
+        $technologyIds = $validatedData['technologies'] ?? [];
+        unset($validatedData['technologies']);
+
         if ($request->hasFile('thumbnail')) {
-            $validatedData['thumbnail'] = $request->file('thumbnail')->store('thumbnails', 'public');
+            $thumbnail = $request->file('thumbnail')->store('thumbnails', 'public');
+
+            if ($thumbnail === false) {
+                return back()->withErrors(['thumbnail' => 'Thumbnail upload failed.'])->withInput();
+            }
+
+            $validatedData['thumbnail'] = $thumbnail;
         }
 
-        Project::create($validatedData);
+        $project = Project::create($validatedData);
+        $project->technologies()->sync($technologyIds);
 
         return redirect()->route('projects.index')
             ->with('success', 'Project successfully added.');
@@ -99,37 +112,61 @@ class ProjectController extends Controller
 
     public function show(Project $project)
     {
+        abort_unless(
+            $project->status === 'published' || auth()->user()?->role === 'admin',
+            404
+        );
+
+        $project->load('technologies');
+
         return view('projects.show', compact('project'));
     }
 
     public function edit(Project $project)
     {
-        return view('projects.edit', compact('project'));
+        $project->load('technologies');
+
+        return view('projects.edit', [
+            'project' => $project,
+            'technologies' => Technology::orderBy('name')->get(),
+        ]);
     }
 
     public function update(Request $request, Project $project)
     {
         $validatedData = $request->validate([
-            'title' => 'required|min:5',
-            'description' => 'required|min:10',
-            'technologies' => 'nullable',
-            'link' => 'nullable|url',
-            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048|dimensions:min_width=400,min_height=300'
+            'title' => ['required', 'string', 'min:5', 'max:255'],
+            'description' => ['required', 'string', 'min:10'],
+            'technologies' => ['nullable', 'array'],
+            'technologies.*' => ['integer', 'distinct', 'exists:technologies,id'],
+            'link' => ['nullable', 'url'],
+            'project_date' => ['nullable', 'date'],
+            'status' => ['required', 'in:draft,published'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=400,min_height=300'],
         ]);
 
-        if ($request->hasFile('thumbnail')) {
+        $technologyIds = $validatedData['technologies'] ?? [];
+        unset($validatedData['technologies']);
 
-            // Hapus thumbnail lama jika tersedia
-            if ($project->thumbnail) {
-                Storage::disk('public')->delete($project->thumbnail);
+        $oldThumbnail = $project->thumbnail;
+        $newThumbnail = null;
+
+        if ($request->hasFile('thumbnail')) {
+            $newThumbnail = $request->file('thumbnail')->store('thumbnails', 'public');
+
+            if ($newThumbnail === false) {
+                return back()->withErrors(['thumbnail' => 'Thumbnail upload failed.'])->withInput();
             }
 
-            // Simpan thumbnail baru
-            $validatedData['thumbnail'] = $request->file('thumbnail')
-                ->store('thumbnails', 'public');
+            $validatedData['thumbnail'] = $newThumbnail;
         }
 
         $project->update($validatedData);
+        $project->technologies()->sync($technologyIds);
+
+        if ($newThumbnail && $oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
 
         return redirect()->route('projects.show', $project->id)
             ->with('success', 'Project successfully updated.');

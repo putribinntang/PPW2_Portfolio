@@ -4,30 +4,36 @@
 
 @section('content')
 
-<div class="max-w-4xl mx-auto py-10 px-6">
-
-    <h1 class="text-3xl font-bold mb-8">Education</h1>
-
-    @forelse ($entries as $education)
-        <div class="border rounded-lg p-6 shadow-sm mb-5">
-            <h2 class="text-xl font-semibold">{{ $education->institution }}</h2>
-            <p class="text-gray-600 mt-2">{{ $education->degree }}</p>
-            <p class="text-gray-500 text-sm mt-1">
-                @if ($education->start_date)
-                    {{ $education->start_date->format('Y') }}
-                    - {{ $education->end_date?->format('Y') ?? 'Present' }}
-                @elseif ($education->end_date)
-                    Until {{ $education->end_date->format('Y') }}
-                @else
-                    Period not specified
-                @endif
-            </p>
-            <p class="mt-4">{{ $education->description }}</p>
+<section class="portfolio-page">
+    <div class="portfolio-container">
+        <p class="portfolio-eyebrow">Learning journey</p>
+        <h1 class="portfolio-page-title">Education</h1>
+        <div class="portfolio-timeline">
+            @forelse ($entries as $education)
+                <article class="portfolio-timeline-entry">
+                    <span class="portfolio-timeline-marker" aria-hidden="true"></span>
+                    <div class="portfolio-entry-card">
+                        <p class="portfolio-entry-date">
+                            @if ($education->start_date)
+                                {{ $education->start_date->format('Y') }} – {{ $education->end_date?->format('Y') ?? 'Present' }}
+                            @elseif ($education->end_date)
+                                Until {{ $education->end_date->format('Y') }}
+                            @else
+                                Period not specified
+                            @endif
+                        </p>
+                        <h2>{{ $education->institution }}</h2>
+                        <p class="portfolio-entry-subtitle">{{ $education->degree }}</p>
+                        @if ($education->description)
+                            <p class="portfolio-entry-description">{{ $education->description }}</p>
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <p class="portfolio-empty-state">No education entries yet.</p>
+            @endforelse
         </div>
-    @empty
-        <p class="text-gray-500">No education entries yet.</p>
-    @endforelse
-
-</div>
+    </div>
+</section>
 
 @endsection

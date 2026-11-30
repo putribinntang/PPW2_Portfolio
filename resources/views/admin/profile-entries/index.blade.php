@@ -12,34 +12,9 @@
             @endif
 
             <div class="bg-white shadow-sm rounded-lg p-6">
-                <h3 class="text-lg font-semibold mb-4">{{ isset($entry) ? 'Edit entry' : 'Add entry' }}</h3>
-                <form method="POST" action="{{ isset($entry) ? route($routeName.'.update', $entry->id) : route($routeName.'.store') }}" class="space-y-4">
-                    @csrf
-                    @if (isset($entry))
-                        @method('PUT')
-                    @endif
-                    @foreach ($fields as $name => $label)
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1" for="{{ $name }}">{{ $label }}</label>
-                            @if ($name === 'description')
-                                <textarea id="{{ $name }}" name="{{ $name }}" rows="4" required class="w-full border-gray-300 rounded-md shadow-sm">{{ old($name, $entry->$name ?? '') }}</textarea>
-                            @else
-                                <input id="{{ $name }}" name="{{ $name }}" type="{{ str_ends_with($name, '_date') ? 'date' : 'text' }}" value="{{ old($name, $entry->$name ?? '') }}" {{ in_array($name, ['start_date', 'end_date'], true) ? '' : 'required' }} class="w-full border-gray-300 rounded-md shadow-sm">
-                            @endif
-                            @error($name)
-                                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                    @endforeach
-                    <div class="flex gap-3">
-                        <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" type="submit">
-                            {{ isset($entry) ? 'Save changes' : 'Add entry' }}
-                        </button>
-                        @if (isset($entry))
-                            <a class="px-4 py-2 text-gray-700 hover:underline" href="{{ route($routeName.'.index') }}">Cancel</a>
-                        @endif
-                    </div>
-                </form>
+                <a class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" href="{{ route($routeName.'.create') }}">
+                    Add {{ $title }}
+                </a>
             </div>
 
             <div class="bg-white shadow-sm rounded-lg p-6">

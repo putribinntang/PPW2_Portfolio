@@ -54,7 +54,7 @@
 
 @endif
 
-<a href="{{ route('projects.index') }}">
+<a href="{{ route('admin.projects.index') }}">
     Back to Projects
 </a>
 

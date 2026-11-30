@@ -15,6 +15,10 @@
     </div>
 @endif
 
+@if (session('success'))
+    <div>{{ session('success') }}</div>
+@endif
+
 <h1>Add Project</h1>
 
 <form action="{{ route('projects.store') }}" method="POST" enctype="multipart/form-data">
@@ -30,6 +34,9 @@
             value="{{ old('title') }}"
             required
         >
+        @error('title')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
     </div>
 
     <br>
@@ -41,18 +48,48 @@
             name="description"
             required
         >{{ old('description') }}</textarea>
+        @error('description')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
     </div>
 
     <br>
 
     <div>
         <label for="technologies">Technologies</label>
+        @php
+            $selectedTechnologies = old('technologies', []);
+            $selectedTechnologies = is_array($selectedTechnologies) ? $selectedTechnologies : [];
+        @endphp
+        <select id="technologies" name="technologies[]" multiple>
+            @foreach ($technologies as $technology)
+                <option value="{{ $technology->id }}"
+                    {{ in_array($technology->id, $selectedTechnologies) ? 'selected' : '' }}>
+                    {{ $technology->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('technologies')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
+        @error('technologies.*')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <br>
+
+    <div>
+        <label for="project_date">Project Date</label>
         <input
-            type="text"
-            id="technologies"
-            name="technologies"
-            value="{{ old('technologies') }}"
+            type="date"
+            id="project_date"
+            name="project_date"
+            value="{{ old('project_date') }}"
         >
+        @error('project_date')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
     </div>
 
     <br>
@@ -65,6 +102,19 @@
             name="link"
             value="{{ old('link') }}"
         >
+    </div>
+
+    <br>
+
+    <div>
+        <label for="status">Status</label>
+        <select id="status" name="status" required>
+            <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>Draft</option>
+            <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>Published</option>
+        </select>
+        @error('status')
+            <p class="text-red-500">{{ $message }}</p>
+        @enderror
     </div>
 
     <br>
@@ -91,7 +141,7 @@
 
 <br>
 
-<a href="{{ route('projects.index') }}">
+<a href="{{ route('admin.projects.index') }}">
     Back to Projects
 </a>
 

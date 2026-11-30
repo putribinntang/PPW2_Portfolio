@@ -9,7 +9,7 @@
             </div>
 
             <div class="mb-4">
-                <p class="text-gray-500">Email</p>
+                <p class="text-gray-500">Kontak</p>
                 <p class="font-semibold">{{ $contact->email }}</p>
             </div>
 
@@ -23,7 +23,7 @@
                 <p class="whitespace-pre-line">{{ $contact->message }}</p>
             </div>
 
-            <a href="{{ route('post.contacts.index') }}"
+            <a href="{{ route('admin.contacts.index') }}"
                class="text-blue-600 hover:underline">
                 Kembali ke Messages
             </a>

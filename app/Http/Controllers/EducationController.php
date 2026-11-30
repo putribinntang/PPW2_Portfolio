@@ -32,7 +32,7 @@ class EducationController extends Controller
         return view('admin.profile-entries.index', [
             'entries' => Education::orderByDesc('start_date')->get(),
             'fields' => self::FIELDS,
-            'title' => 'Educations',
+            'title' => 'Education',
             'routeName' => 'admin.educations',
         ]);
     }
@@ -70,10 +70,9 @@ class EducationController extends Controller
 
     private function form(?Education $entry = null)
     {
-        return view('admin.profile-entries.index', [
-            'entries' => Education::orderByDesc('start_date')->get(),
+        return view('admin.profile-entries.form', [
             'fields' => self::FIELDS,
-            'title' => 'Educations',
+            'title' => 'Education',
             'routeName' => 'admin.educations',
             'entry' => $entry,
         ]);
