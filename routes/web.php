@@ -6,12 +6,15 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectImageController;
 use App\Http\Controllers\ContactAdminController;
+use App\Http\Controllers\EducationController;
+use App\Http\Controllers\ExperienceController;
+use App\Http\Controllers\ProfileCacheController;
 
 // Halaman publik
 Route::view('/', 'home')->name('home');
 Route::view('/about', 'about')->name('about');
-Route::view('/education', 'education')->name('education');
-Route::view('/experience', 'experience')->name('experience');
+Route::get('/education', [EducationController::class, 'index'])->name('education');
+Route::get('/experience', [ExperienceController::class, 'index'])->name('experience');
 
 // My Profile (khusus pengguna login)
 Route::get('/myprofile', function () {
@@ -52,6 +55,23 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    Route::resource('admin/experiences', ExperienceController::class)
+        ->except(['index', 'show'])
+        ->names('admin.experiences');
+    Route::get('/admin/experiences', [ExperienceController::class, 'adminIndex'])
+        ->name('admin.experiences.index');
+
+    Route::resource('admin/educations', EducationController::class)
+        ->except(['index', 'show'])
+        ->names('admin.educations');
+    Route::get('/admin/educations', [EducationController::class, 'adminIndex'])
+        ->name('admin.educations.index');
+
+    Route::post('/admin/cache/clear', [ProfileCacheController::class, 'clear'])
+        ->name('admin.cache.clear');
+    Route::post('/admin/cache/refresh', [ProfileCacheController::class, 'refresh'])
+        ->name('admin.cache.refresh');
 });
 
 // Detail project (publik, diletakkan paling akhir)

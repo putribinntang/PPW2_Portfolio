@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Technology;
-use App\Http\Resources\Api\ProjectResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -13,27 +12,66 @@ class ProjectController extends Controller
 {
 
 
+    
     public function index(Request $request)
     {
-        $projects = Project::published()
-            ->with('technologies')
-            ->when($request->search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-                });
-            })
-            ->when($request->technology, function ($query, $technology) {
-                $query->whereHas('technologies', function ($q) use ($technology) {
-                    $q->where('name', 'like', "%{$technology}%");
-                });
-            })
-            ->latest()
-            ->paginate(9)
-            ->withQueryString();
+        $isAdmin = auth()->check() && auth()->user()->role === 'admin';
 
-        return ProjectResource::collection($projects);
+        $query = Project::with('technologies');
+
+        // Pengunjung hanya dapat melihat project published
+        if (!$isAdmin) {
+            $query->published();
+        } elseif ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Search judul dan deskripsi
+        $query->when($request->search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%");
+            });
+        });
+
+        // Filter teknologi
+        $query->when($request->technology, function ($query, $technology) {
+            $query->whereHas('technologies', function ($q) use ($technology) {
+                $q->where('technologies.id', $technology);
+            });
+        });
+
+        // Sorting
+        $sort = $request->get('sort', 'newest');
+
+        if ($sort === 'oldest') {
+            $query->orderBy('project_date', 'asc');
+        } else {
+            $query->orderBy('project_date', 'desc');
+        }
+
+        // Jumlah data per halaman
+        $perPage = in_array((int) $request->per_page, [5, 10, 25])
+            ? (int) $request->per_page
+            : 10;
+
+        $projects = $query->paginate($perPage)->withQueryString();
+
+        $technologies = Technology::orderBy('name')->get();
+
+        $search = $request->search;
+        $status = $request->status;
+
+        return view('projects.index', compact(
+            'projects',
+            'technologies',
+            'search',
+            'perPage',
+            'status',
+            'sort'
+        ));
     }
+
     public function create()
     {
         return view('projects.create');
